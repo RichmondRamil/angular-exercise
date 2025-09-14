@@ -1,0 +1,281 @@
+.container {
+  padding: 20px;
+  background: #0a0a0a;
+  color: #fff;
+  min-height: 100vh;
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  color: #00ff00;
+  font-size: 2.5em;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px #00ff00;
+}
+
+.controls {
+  margin: 20px 0;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.start-btn {
+  background: #00ff00;
+  color: #000;
+}
+
+.start-btn:hover {
+  background: #00dd00;
+  transform: scale(1.05);
+}
+
+.stop-btn {
+  background: #ff0000;
+  color: #fff;
+}
+
+.stop-btn:hover {
+  background: #dd0000;
+  transform: scale(1.05);
+}
+
+.reset-btn, 
+.step-btn, 
+.glider-btn, 
+.speed-btn {
+  background: #333;
+  color: #fff;
+}
+
+.reset-btn:hover, 
+.step-btn:hover, 
+.glider-btn:hover, 
+.speed-btn:hover {
+  background: #555;
+  transform: scale(1.05);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.info {
+  margin: 20px 0;
+  background: #1a1a1a;
+  padding: 15px;
+  border-radius: 8px;
+  display: inline-block;
+}
+
+.control-and-display {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 30px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.info p {
+  margin: 5px 0;
+  font-size: 18px;
+}
+
+.grid-container {
+  display: inline-block;
+  background: #222;
+  padding: 10px;
+  border-radius: 8px;
+  margin: 20px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(25, 16px);
+  grid-template-rows: repeat(25, 16px);
+  gap: 1px;
+  background: #000;
+}
+
+.grid-size-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #1a1a1a; /* dark gray panel */
+  padding: 12px 16px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.grid-size-control label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff; /* white text */
+  white-space: nowrap;
+}
+
+.grid-size-input {
+  width: 80px;
+  padding: 6px 8px;
+  font-size: 14px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  outline: none;
+  background: #111;   /* dark input background */
+  color: #00ff00;     /* neon green numbers */
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.grid-size-input:focus {
+  border-color: #00ff00;
+  box-shadow: 0 0 6px #00ff00;
+}
+
+.apply-btn {
+  background: #00ff00;
+  color: black;
+  border: none;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.apply-btn:hover:not(:disabled) {
+  background: #00cc00; /* darker neon green */
+  transform: translateY(-1px);
+}
+
+.apply-btn:disabled {
+  background: #333;
+  color: #888;
+  cursor: not-allowed;
+}
+
+
+.cell {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cell.alive {
+  background: #00ff00;
+  box-shadow: 0 0 4px #00ff00;
+  animation: pulse 1s infinite alternate;
+}
+
+.cell.dead {
+  background: #111;
+}
+
+.cell.dead:hover {
+  background: #333;
+}
+
+.cell.alive:hover {
+  background: #00dd00;
+}
+
+@keyframes pulse {
+  from { 
+    box-shadow: 0 0 4px #00ff00; 
+  }
+  to { 
+    box-shadow: 0 0 8px #00ff00, 0 0 12px #00ff00; 
+  }
+}
+
+.instructions {
+  max-width: 600px;
+  margin: 30px auto;
+  background: #1a1a1a;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.instructions ul {
+  margin-left: 20px;
+}
+
+.instructions li {
+  margin: 8px 0;
+  color: #ccc;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 10px;
+  }
+  
+  h1 {
+    font-size: 2rem;
+  }
+  
+  .controls {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  /* Stack info and grid vertically on smaller screens */
+  .game-content {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  
+  .grid {
+    grid-template-columns: repeat(20, 14px);
+    grid-template-rows: repeat(20, 14px);
+  }
+  
+  .cell {
+    width: 14px;
+    height: 14px;
+  }
+  
+  button {
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(15, 12px);
+    grid-template-rows: repeat(15, 12px);
+  }
+  
+  .cell {
+    width: 12px;
+    height: 12px;
+  }
+  
+  h1 {
+    font-size: 1.8rem;
+  }
+  
+  .info {
+    min-width: 180px;
+  }
+}
