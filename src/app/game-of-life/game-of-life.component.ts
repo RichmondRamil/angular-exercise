@@ -22,7 +22,31 @@ import { FormsModule } from '@angular/forms';
         <button (click)="addGlider()" [disabled]="isRunning" class="glider-btn">
           ADD GLIDER
         </button>
+        <button (click)="togglePredictions()" class="predictions-btn">
+          {{ showPredictions ? 'HIDE' : 'SHOW' }} PREDICTIONS
+        </button>
       </div>
+      
+      <!-- Legend for predictions -->
+      <div class="legend" *ngIf="showPredictions">
+        <div class="legend-item">
+          <div class="legend-cell living"></div>
+          <span>Living Cell</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-cell dying"></div>
+          <span>Will Die Next Gen</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-cell born"></div>
+          <span>Will Be Born Next Gen</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-cell dead"></div>
+          <span>Dead Cell</span>
+        </div>
+      </div>
+      
       <div class="control-and-display">
         <div class="info">
           <p>
@@ -62,8 +86,10 @@ import { FormsModule } from '@angular/forms';
             <div
               *ngFor="let cell of flatGrid; let i = index"
               class="cell"
-              [class.alive]="cell"
-              [class.dead]="!cell"
+              [class.alive]="cell && (!showPredictions || getCellPrediction(i) === 'survive')"
+              [class.dying]="cell && showPredictions && getCellPrediction(i) === 'die'"
+              [class.born]="!cell && showPredictions && getCellPrediction(i) === 'born'"
+              [class.dead]="!cell && (!showPredictions || getCellPrediction(i) === 'stay_dead')"
               [attr.data-index]="i"
               (click)="toggleCell(i)"
             ></div>
@@ -82,6 +108,7 @@ export class GameOfLifeComponent implements OnInit, OnDestroy {
   isRunning = false;
   generation = 0;
   speed = 200;
+  showPredictions = false;
   private gameTimer: any;
 
   constructor(private cdr: ChangeDetectorRef) {}
@@ -95,23 +122,19 @@ export class GameOfLifeComponent implements OnInit, OnDestroy {
     this.stopGame();
   }
 
-  // Initialize with a pattern that WILL definitely change
   initializeWithPattern(): void {
-    // Start with empty grid
     this.grid = Array(this.gridSize)
       .fill(null)
       .map(() => Array(this.gridSize).fill(false));
 
-    // Add several interesting patterns that will definitely evolve
     const centerX = Math.floor(this.gridSize / 2);
     const centerY = Math.floor(this.gridSize / 2);
 
-
-        this.grid[centerX][centerY] = true;
+    this.grid[centerX][centerY] = true;
     this.grid[centerX - 1][centerY] = true;
     this.grid[centerX + 1][centerY] = true;
     this.grid[centerX + 1][centerY + 1] = true;
-    this.grid[centerX][centerY -1] = true;
+    this.grid[centerX][centerY - 1] = true;
 
     this.updateFlatGrid();
     this.generation = 0;
@@ -132,14 +155,12 @@ export class GameOfLifeComponent implements OnInit, OnDestroy {
   updateGridSize(): void {
     if (this.isRunning) return;
 
-    // Validate input
     if (this.newGridSize < 10) this.newGridSize = 10;
     if (this.newGridSize > 100) this.newGridSize = 100;
 
     this.gridSize = this.newGridSize;
     console.log("Test Grid size changed to:", this.gridSize + "x" + this.gridSize);
 
-    // Reinitialize the grid with new size
     this.initializeWithPattern();
   }
 
@@ -171,6 +192,19 @@ export class GameOfLifeComponent implements OnInit, OnDestroy {
     return count;
   }
 
+  getCellPrediction(flatIndex: number): 'survive' | 'die' | 'born' | 'stay_dead' {
+    const x = Math.floor(flatIndex / this.gridSize);
+    const y = flatIndex % this.gridSize;
+    const neighbors = this.countNeighbors(x, y);
+    const currentCell = this.grid[x][y];
+    
+    if (currentCell) {
+      return neighbors === 2 || neighbors === 3 ? 'survive' : 'die';
+    } else {
+      return neighbors === 3 ? 'born' : 'stay_dead';
+    }
+  }
+
   private nextGeneration(): void {
     const newGrid: boolean[][] = Array(this.gridSize)
       .fill(null)
@@ -185,10 +219,8 @@ export class GameOfLifeComponent implements OnInit, OnDestroy {
         let newState = false;
 
         if (isAlive) {
-          // Conway's rules for live cells
           newState = neighbors === 2 || neighbors === 3;
         } else {
-          // Conway's rule for dead cells
           newState = neighbors === 3;
         }
 
@@ -210,7 +242,6 @@ export class GameOfLifeComponent implements OnInit, OnDestroy {
       }: ${changes} cells changed, ${this.getLivingCellsCount()} alive`
     );
 
-    // If no changes occurred, add some randomness
     if (changes === 0 && this.getLivingCellsCount() === 0) {
       console.log("⚡ All cells died! Adding new random cells...");
       this.addRandomCells();
@@ -272,6 +303,11 @@ export class GameOfLifeComponent implements OnInit, OnDestroy {
     this.initializeWithPattern();
   }
 
+  togglePredictions(): void {
+    this.showPredictions = !this.showPredictions;
+    console.log("👁️ Predictions toggled:", this.showPredictions);
+  }
+
   changeSpeed(): void {
     const speeds = [25, 50, 100, 200];
     const currentIndex = speeds.indexOf(this.speed);
@@ -295,12 +331,10 @@ export class GameOfLifeComponent implements OnInit, OnDestroy {
   addGlider(): void {
     if (this.isRunning) return;
 
-    // Clear grid first
     this.grid = Array(this.gridSize)
       .fill(null)
       .map(() => Array(this.gridSize).fill(false));
 
-    // Add glider pattern (moves diagonally) - check bounds
     const startX = Math.min(2, this.gridSize - 3);
     const startY = Math.min(2, this.gridSize - 3);
 
